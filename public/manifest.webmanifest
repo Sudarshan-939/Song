@@ -1,0 +1,16 @@
+{
+  "name": "Verci — word-by-word lyrics",
+  "short_name": "Verci",
+  "description": "Lyrics on your screen that light one word at a time, synced to the moment each word is sung. Free — for your own songs, Spotify and Amazon Music.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a0d16",
+  "theme_color": "#0a0d16",
+  "categories": ["music", "entertainment"],
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
