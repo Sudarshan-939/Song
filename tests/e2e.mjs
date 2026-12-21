@@ -152,7 +152,7 @@ try {
   for (let i = 1; i <= 9; i++) {
     await page.keyboard.press(`Digit${i}`);
     await sleep(220);
-    const name = await page.$eval(".style-cycler .name", (el) => el.textContent);
+    const name = await page.$eval(".style-info .name", (el) => el.textContent);
     if (name !== styleNames[i - 1]) {
       stylesOk = false;
       stylesDetail += `key${i}→${name} `;
@@ -164,18 +164,56 @@ try {
   const noErr = pageErrors.length === 0;
   check("no page errors during style tour", noErr, pageErrors.slice(0, 3).join(" | ") || "clean");
 
+  // stage chrome: arrows step styles; info block has description + 9 dots
+  const infoBefore = await page.$eval(".style-info .name", (el) => el.textContent);
+  await page.click(".stage-arrow.next");
+  await sleep(250);
+  const infoAfter = await page.$eval(".style-info .name", (el) => el.textContent);
+  const infoDesc = await page.$eval(".style-info .desc", (el) => (el.textContent || "").trim().length);
+  const dotCount = (await page.$$(".style-info .dot-btn")).length;
+  check(
+    "stage arrows step styles; info block has desc + 9 dots",
+    infoBefore !== infoAfter && infoDesc > 10 && dotCount === 9,
+    `${infoBefore} → ${infoAfter}`,
+  );
+
   // ---- panels ----------------------------------------------------------
   console.log("step: panels");
-  await page.evaluate(() => document.querySelectorAll(".transport .pill").forEach((b) => b.textContent.includes("Styles") && b.click()));
+  await page.evaluate(() => document.querySelectorAll(".bottom-actions .pill").forEach((b) => b.textContent.includes("All styles") && b.click()));
   await sleep(300);
   check("styles panel lists 9 tiles", (await page.$$(".style-tile")).length === 9);
   await shot("05-styles-panel");
   await page.keyboard.press("Escape");
 
-  await page.evaluate(() => document.querySelectorAll(".transport .pill").forEach((b) => b.textContent.includes("Look") && b.click()));
+  // Player status checklist (reference: dot → checklist + nudge)
+  await page.evaluate(() => document.querySelectorAll(".top-right .pill").forEach((b) => b.getAttribute("title") === "Player status" && b.click()));
   await sleep(300);
-  const settingsOk = (await page.$$('.panel input[type="range"]')).length >= 2 && (await page.$$(".panel input[type=color]")).length === 4;
-  check("settings panel has size/timing sliders + color wells", settingsOk);
+  const statusOk =
+    (await page.$('[data-panel="status"]')) &&
+    (await page.$$(".panel .check")).length >= 3 &&
+    (await page.$$('.panel .btn-row .pill')).length >= 3;
+  check("player status opens checklist + nudge controls", statusOk);
+  await page.keyboard.press("Escape");
+
+  // Size tab → popover with the size slider
+  await page.evaluate(() => document.querySelectorAll(".settings-tabs .tab").forEach((b) => b.textContent.trim() === "Size" && b.click()));
+  await sleep(250);
+  const sizeOk = (await page.$('[data-panel="size"]')) && (await page.$$('.panel input[type="range"]')).length >= 1;
+  await page.keyboard.press("Escape");
+  // Timing tab → nudge slider
+  await page.evaluate(() => document.querySelectorAll(".settings-tabs .tab").forEach((b) => b.textContent.trim() === "Timing" && b.click()));
+  await sleep(250);
+  const timingOk = (await page.$('[data-panel="timing"]')) && (await page.$$('.panel input[type="range"]')).length >= 1;
+  await page.keyboard.press("Escape");
+  // Aesthetics tab → themes, color wells, background, FPS
+  await page.evaluate(() => document.querySelectorAll(".settings-tabs .tab").forEach((b) => b.textContent.trim() === "Aesthetics" && b.click()));
+  await sleep(250);
+  const aesOk =
+    (await page.$('[data-panel="aesthetics"]')) &&
+    (await page.$$(".panel input[type=color]")).length === 4 &&
+    (await page.$$(".panel .seg button")).length >= 6;
+  check("top Size/Timing tabs open their popovers with sliders", sizeOk && timingOk);
+  check("Aesthetics tab has theme seg + 4 color wells", aesOk);
   await shot("06-settings-panel");
   await page.keyboard.press("Escape");
 
@@ -188,7 +226,7 @@ try {
   check("uploaded local file plays", !!fileOk);
 
   // attach word-synced lyrics via the paste box
-  await page.evaluate(() => document.querySelectorAll(".transport .pill").forEach((b) => b.textContent.includes("Songs") && b.click()));
+  await page.evaluate(() => document.querySelectorAll(".source-tabs .tab").forEach((b) => b.textContent.includes("My songs") && b.click()));
   await sleep(300);
   await page.evaluate(() => document.querySelectorAll(".panel .pill").forEach((b) => b.textContent.includes("Paste lyrics") && b.click()));
   await sleep(200);
@@ -258,6 +296,19 @@ try {
     await shot(`gallery-${id}`);
   }
   check("deterministic gallery state (paused at 6.6s, 8 lyric lines)", galleryOk);
+
+  // late-line pass: same styles near the end of the line (last words lit)
+  await page.evaluate(() => {
+    window.__verci.localPlayer.audio.currentTime = 8.4;
+  });
+  for (const id of ["visual", "ship", "thread", "money"]) {
+    await page.evaluate((sid) => window.__verci.store.set({ styleId: sid }), id);
+    await new Promise((r) => setTimeout(r, 320));
+    const t = await page.evaluate(() => +window.__verci.localPlayer.audio.currentTime.toFixed(2));
+    if (t < 8.2 || t > 8.7) galleryOk = false;
+    await shot(`gallery2-${id}`);
+  }
+  check("late-line gallery holds at 8.4s", galleryOk);
 
   // ---- PWA -------------------------------------------------------------
   console.log("step: pwa");

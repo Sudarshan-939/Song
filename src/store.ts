@@ -1,7 +1,17 @@
 import { useSyncExternalStore } from "react";
 
 export type SourceId = "local" | "spotify" | "amazon" | "spotify-embed";
-export type PanelId = "styles" | "settings" | "playlist" | "status" | "spotify" | "amazon" | null;
+export type PanelId =
+  | "styles"
+  | "playlist"
+  | "status"
+  | "spotify"
+  | "amazon"
+  | "size"
+  | "font"
+  | "timing"
+  | "aesthetics"
+  | null;
 export type FontId = "system" | "rounded" | "serif" | "mono" | "display";
 export type BgMode = "aurora" | "void" | "grain";
 export type ThemeId = "midnight" | "ember" | "forest" | "ocean" | "mono" | "candy";

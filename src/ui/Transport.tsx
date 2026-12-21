@@ -4,7 +4,6 @@ import { localPlayer } from "../player/local";
 import { spotify } from "../player/spotify";
 import { session } from "../session";
 import { store, useStore } from "../store";
-import { STYLES } from "../engine/styles";
 import { Icon } from "./Icon";
 
 function fmt(sec: number): string {
@@ -16,8 +15,6 @@ function fmt(sec: number): string {
 
 export function Transport() {
   const source = useStore((s) => s.source);
-  const styleId = useStore((s) => s.styleId);
-  const panel = useStore((s) => s.panel);
   const volume = useStore((s) => s.volume);
   const [playing, setPlaying] = useState(false);
   const [title, setTitle] = useState("");
@@ -84,12 +81,6 @@ export function Transport() {
     return () => cancelAnimationFrame(raf);
   }, [source]);
 
-  const styleIdx = Math.max(0, STYLES.findIndex((s) => s.id === styleId));
-  const cycleStyle = (dir: number) => {
-    const next = STYLES[(styleIdx + dir + STYLES.length) % STYLES.length];
-    store.set({ styleId: next.id });
-  };
-
   const onSeek = (e: MouseEvent<HTMLDivElement>) => {
     if (!canSeek || !seekRef.current) return;
     const rect = seekRef.current.getBoundingClientRect();
@@ -155,36 +146,6 @@ export function Transport() {
         </div>
       </div>
 
-      <div className="row" style={{ padding: "7px 12px" }}>
-        <div className="style-cycler">
-          <button className="icon-btn" style={{ width: 30, height: 30 }} onClick={() => cycleStyle(-1)} title="Previous style">
-            <Icon name="chevronL" size={15} />
-          </button>
-          <span className="name">{STYLES[styleIdx].name}</span>
-          <button className="icon-btn" style={{ width: 30, height: 30 }} onClick={() => cycleStyle(1)} title="Next style">
-            <Icon name="chevronR" size={15} />
-          </button>
-        </div>
-        <button className={`pill ${panel === "styles" ? "active" : ""}`} onClick={() => store.set({ panel: panel === "styles" ? null : "styles" })}>
-          Styles
-        </button>
-        <button className={`pill ${panel === "playlist" ? "active" : ""}`} onClick={() => store.set({ panel: panel === "playlist" ? null : "playlist" })}>
-          <Icon name="list" size={14} /> Songs
-        </button>
-        <button className={`pill ${panel === "settings" ? "active" : ""}`} onClick={() => store.set({ panel: panel === "settings" ? null : "settings" })}>
-          <Icon name="gear" size={14} /> Look
-        </button>
-        <button
-          className="pill ghost"
-          onClick={() => {
-            if (document.fullscreenElement) void document.exitFullscreen();
-            else void document.documentElement.requestFullscreen();
-          }}
-          title="Fullscreen"
-        >
-          <Icon name="fullscreen" size={14} />
-        </button>
-      </div>
     </div>
   );
 }

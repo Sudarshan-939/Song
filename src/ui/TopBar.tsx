@@ -37,27 +37,48 @@ export function TopBar() {
 
   const dotFor = (id: SourceId) => (id === "local" ? localOn : id === "spotify" ? spotifyOn : amazonOn);
 
+  const SETTINGS_TABS: Array<{ id: "size" | "font" | "timing" | "aesthetics"; label: string }> = [
+    { id: "size", label: "Size" },
+    { id: "font", label: "Font" },
+    { id: "timing", label: "Timing" },
+    { id: "aesthetics", label: "Aesthetics" },
+  ];
+
   return (
     <header className="chrome topbar">
-      <div className="pill brand">
-        <Icon name="music" size={17} />
-        Verci
-        <span className="free-tag">Free</span>
+      <div className="top-left">
+        <div className="pill brand">
+          <Icon name="music" size={17} />
+          Verci
+          <span className="free-tag">Free</span>
+        </div>
+
+        <nav className="pill source-tabs" aria-label="Music source">
+          {SOURCES.map((s) => (
+            <button
+              key={s.id}
+              className={`tab ${source === s.id ? "active" : ""}`}
+              onClick={() => {
+                store.set({ source: s.id, panel: s.id === "local" ? "playlist" : s.id === "spotify" ? "spotify" : "amazon" });
+              }}
+              title={s.label}
+            >
+              <Icon name={s.icon} size={15} />
+              <span className="label">{s.label}</span>
+              <span className={`dot ${dotFor(s.id) ? "on" : ""}`} />
+            </button>
+          ))}
+        </nav>
       </div>
 
-      <nav className="pill source-tabs" aria-label="Music source">
-        {SOURCES.map((s) => (
+      <nav className="pill settings-tabs" aria-label="Settings">
+        {SETTINGS_TABS.map((t) => (
           <button
-            key={s.id}
-            className={`tab ${source === s.id ? "active" : ""}`}
-            onClick={() => {
-              store.set({ source: s.id, panel: s.id === "local" ? "playlist" : s.id === "spotify" ? "spotify" : "amazon" });
-            }}
-            title={s.label}
+            key={t.id}
+            className={`tab ${panel === t.id ? "active" : ""}`}
+            onClick={() => store.set({ panel: panel === t.id ? null : t.id })}
           >
-            <Icon name={s.icon} size={15} />
-            <span className="label">{s.label}</span>
-            <span className={`dot ${dotFor(s.id) ? "on" : ""}`} />
+            {t.label}
           </button>
         ))}
       </nav>
@@ -79,9 +100,6 @@ export function TopBar() {
         >
           <Icon name="download" size={15} />
           {installed ? "Installed" : deferred ? "Install app" : "Download"}
-        </button>
-        <button className="icon-btn" onClick={() => store.set({ panel: panel === "settings" ? null : "settings" })} title="Settings">
-          <Icon name="gear" size={17} />
         </button>
       </div>
     </header>

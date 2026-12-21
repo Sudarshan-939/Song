@@ -9,9 +9,19 @@ import { FONT_LIST, store, THEMES, useStore, type BgMode, type FontId, type Them
 import { STYLES } from "../engine/styles";
 import { Icon } from "./Icon";
 
-export function PanelShell({ title, side, children }: { title: string; side: "left" | "right"; children: ReactNode }) {
+export function PanelShell({
+  title,
+  side,
+  dataPanel,
+  children,
+}: {
+  title: string;
+  side: "left" | "right" | "center" | "bottom";
+  dataPanel?: string;
+  children: ReactNode;
+}) {
   return (
-    <aside className={`panel ${side}`}>
+    <aside className={`panel ${side}`} data-panel={dataPanel}>
       <div className="panel-head">
         <h2>{title}</h2>
         <button className="icon-btn" style={{ width: 30, height: 30 }} onClick={() => store.set({ panel: null })}>
@@ -29,7 +39,7 @@ export function StylePanel() {
   const styleId = useStore((s) => s.styleId);
   const families = ["Kinetic type", "Motion scenes", "Native design"] as const;
   return (
-    <PanelShell title="Styles" side="right">
+    <PanelShell title="All styles" side="bottom" dataPanel="styles">
       <p className="hint">The timings never change — only the way the words arrive. Press keys 1–9 to jump.</p>
       {families.map((fam) => (
         <div className="section" key={fam}>
@@ -78,101 +88,126 @@ function previewGlyph(id: string): string {
 
 // ---------------------------------------------------------------- Settings
 
-export function SettingsPanel() {
+export type SettingsSection = "size" | "font" | "timing" | "aesthetics";
+
+const SETTINGS_TITLES: Record<SettingsSection, string> = {
+  size: "Size",
+  font: "Font",
+  timing: "Timing",
+  aesthetics: "Aesthetics",
+};
+
+export function SettingsPanel({ section }: { section: SettingsSection }) {
   const s = useStore((x) => x);
   const set = store.set.bind(store);
   return (
-    <PanelShell title="Look" side="right">
-      <div className="section">
-        <h3>Size</h3>
-        <div className="slider-row">
-          <span style={{ fontSize: 12, color: "var(--dim)" }}>A</span>
-          <input type="range" min={60} max={160} value={s.size} onChange={(e) => set({ size: Number(e.target.value) })} />
-          <span style={{ fontSize: 14, fontWeight: 700, minWidth: 44, textAlign: "right" }}>{s.size}%</span>
-          <button className="pill ghost" style={{ padding: "5px 10px" }} onClick={() => set({ size: 100 })}>
-            Reset
-          </button>
-        </div>
-      </div>
-
-      <div className="section">
-        <h3>Font</h3>
-        <div className="seg">
-          {FONT_LIST.map((f) => (
-            <button key={f.id} className={s.fontId === f.id ? "active" : ""} onClick={() => set({ fontId: f.id as FontId })}>
-              {f.name}
+    <PanelShell title={SETTINGS_TITLES[section]} side="center" dataPanel={section}>
+      {section === "size" && (
+        <div className="section">
+          <div className="slider-row">
+            <span style={{ fontSize: 12, color: "var(--dim)" }}>A</span>
+            <input type="range" min={60} max={160} value={s.size} onChange={(e) => set({ size: Number(e.target.value) })} />
+            <span style={{ fontSize: 14, fontWeight: 700, minWidth: 44, textAlign: "right" }}>{s.size}%</span>
+            <button className="pill ghost" style={{ padding: "5px 10px" }} onClick={() => set({ size: 100 })}>
+              Reset
             </button>
-          ))}
+          </div>
+          <p className="hint">How big the words land on screen.</p>
         </div>
-      </div>
+      )}
 
-      <div className="section">
-        <h3>Aesthetics</h3>
-        <div className="seg" style={{ marginBottom: 12 }}>
-          {(Object.keys(THEMES) as ThemeId[]).map((id) => (
-            <button key={id} className={s.themeId === id ? "active" : ""} onClick={() => set({ themeId: id, colors: { ...THEMES[id].colors } })}>
-              {THEMES[id].name}
+      {section === "font" && (
+        <div className="section">
+          <div className="seg">
+            {FONT_LIST.map((f) => (
+              <button key={f.id} className={s.fontId === f.id ? "active" : ""} onClick={() => set({ fontId: f.id as FontId })}>
+                {f.name}
+              </button>
+            ))}
+          </div>
+          <p className="hint">Five typefaces — the timings never change.</p>
+        </div>
+      )}
+
+      {section === "timing" && (
+        <div className="section">
+          <div className="slider-row">
+            <input type="range" min={-300} max={300} value={Math.round(s.offset * 100)} onChange={(e) => set({ offset: Number(e.target.value) / 100 })} />
+            <span style={{ fontSize: 13, fontWeight: 700, minWidth: 64, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>
+              {s.offset >= 0 ? "+" : ""}
+              {s.offset.toFixed(2)}s
+            </span>
+            <button className="pill ghost" style={{ padding: "5px 10px" }} onClick={() => set({ offset: 0 })}>
+              Reset
             </button>
-          ))}
+          </div>
+          <p className="hint">
+            Lyrics early or late? Nudge them. Also <span className="kbd">[</span> and <span className="kbd">]</span> on the keyboard.
+          </p>
         </div>
-        <div className="color-wells">
-          <label className="color-well">
-            Text
-            <input type="color" value={s.colors.text} onChange={(e) => set({ colors: { ...s.colors, text: e.target.value } })} />
-          </label>
-          <label className="color-well">
-            Highlight
-            <input type="color" value={s.colors.highlight} onChange={(e) => set({ colors: { ...s.colors, highlight: e.target.value } })} />
-          </label>
-          <label className="color-well">
-            Secondary
-            <input type="color" value={s.colors.secondary} onChange={(e) => set({ colors: { ...s.colors, secondary: e.target.value } })} />
-          </label>
-          <label className="color-well">
-            Accent
-            <input type="color" value={s.colors.accent} onChange={(e) => set({ colors: { ...s.colors, accent: e.target.value } })} />
-          </label>
-        </div>
-      </div>
+      )}
 
-      <div className="section">
-        <h3>Background</h3>
-        <div className="seg">
-          {(
-            [
-              ["aurora", "Aurora"],
-              ["void", "Void"],
-              ["grain", "Grain"],
-            ] as Array<[BgMode, string]>
-          ).map(([id, label]) => (
-            <button key={id} className={s.bgMode === id ? "active" : ""} onClick={() => set({ bgMode: id })}>
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
+      {section === "aesthetics" && (
+        <>
+          <div className="section">
+            <h3>Theme</h3>
+            <div className="seg" style={{ marginBottom: 12 }}>
+              {(Object.keys(THEMES) as ThemeId[]).map((id) => (
+                <button key={id} className={s.themeId === id ? "active" : ""} onClick={() => set({ themeId: id, colors: { ...THEMES[id].colors } })}>
+                  {THEMES[id].name}
+                </button>
+              ))}
+            </div>
+            <div className="color-wells">
+              <label className="color-well">
+                Text
+                <input type="color" value={s.colors.text} onChange={(e) => set({ colors: { ...s.colors, text: e.target.value } })} />
+              </label>
+              <label className="color-well">
+                Highlight
+                <input type="color" value={s.colors.highlight} onChange={(e) => set({ colors: { ...s.colors, highlight: e.target.value } })} />
+              </label>
+              <label className="color-well">
+                Secondary
+                <input type="color" value={s.colors.secondary} onChange={(e) => set({ colors: { ...s.colors, secondary: e.target.value } })} />
+              </label>
+              <label className="color-well">
+                Accent
+                <input type="color" value={s.colors.accent} onChange={(e) => set({ colors: { ...s.colors, accent: e.target.value } })} />
+              </label>
+            </div>
+          </div>
 
-      <div className="section">
-        <h3>Timing</h3>
-        <div className="slider-row">
-          <input type="range" min={-300} max={300} value={Math.round(s.offset * 100)} onChange={(e) => set({ offset: Number(e.target.value) / 100 })} />
-          <span style={{ fontSize: 13, fontWeight: 700, minWidth: 64, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>
-            {s.offset >= 0 ? "+" : ""}
-            {s.offset.toFixed(2)}s
-          </span>
-          <button className="pill ghost" style={{ padding: "5px 10px" }} onClick={() => set({ offset: 0 })}>
-            Reset
-          </button>
-        </div>
-        <p className="hint">Lyrics early or late? Nudge them. Also [ and ] on the keyboard.</p>
-      </div>
+          <div className="section">
+            <h3>Background</h3>
+            <div className="seg">
+              {(
+                [
+                  ["aurora", "Aurora"],
+                  ["void", "Void"],
+                  ["grain", "Grain"],
+                ] as Array<[BgMode, string]>
+              ).map(([id, label]) => (
+                <button key={id} className={s.bgMode === id ? "active" : ""} onClick={() => set({ bgMode: id })}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
 
-      <div className="section">
-        <div className="row-item">
-          <label>FPS meter</label>
-          <input type="checkbox" checked={s.showFps} onChange={(e) => set({ showFps: e.target.checked })} style={{ accentColor: "var(--accent)", width: 18, height: 18 }} />
-        </div>
-      </div>
+          <div className="section">
+            <div className="row-item">
+              <label>FPS meter</label>
+              <input
+                type="checkbox"
+                checked={s.showFps}
+                onChange={(e) => set({ showFps: e.target.checked })}
+                style={{ accentColor: "var(--accent)", width: 18, height: 18 }}
+              />
+            </div>
+          </div>
+        </>
+      )}
     </PanelShell>
   );
 }
@@ -349,7 +384,7 @@ export function StatusPanel() {
       mark: lyrics.synced === "word" ? "ok" : lyrics.synced === "line" ? "ok" : lyrics.lines.length ? "warn" : "no",
     });
   } else if (source === "spotify") {
-    checks.push({ t: "Spotify account", d: spState.signedIn ? "Connected on this device" : "Not connected yet", mark: spState.signedIn ? "ok" : "no" });
+    checks.push({ t: "Spotify is open", d: spState.signedIn ? "Connected in this browser" : "Not connected yet — add your Client ID", mark: spState.signedIn ? "ok" : "no" });
     checks.push({
       t: "Playback device",
       d: spState.device ? "Web player ready" : spState.error || "Waiting for the web player",
@@ -376,7 +411,7 @@ export function StatusPanel() {
   }
 
   return (
-    <PanelShell title="Player status" side="right">
+    <PanelShell title="Player status" side="right" dataPanel="status">
       <p className="hint">Everything that has to be true before the words light up.</p>
       <div className="section">
         {checks.map((c, i) => (

@@ -4,6 +4,7 @@ import type { Line } from "../lyrics/types";
 export interface StyleDef {
   id: string;
   name: string;
+  desc: string;
   family: "Kinetic type" | "Motion scenes" | "Native design";
   draw(env: DrawEnv): void;
   reset(): void;
@@ -47,6 +48,7 @@ function wordIdxOf(env: DrawEnv, line: Line): number {
 const visual: StyleDef = {
   id: "visual",
   name: "Visual",
+  desc: "A centred stack of the line — each word lights up as it lands.",
   family: "Kinetic type",
   reset() {},
   draw(env) {
@@ -105,6 +107,7 @@ const visual: StyleDef = {
 const fisheye: StyleDef = {
   id: "fisheye",
   name: "Fisheye",
+  desc: "Three words through a lens — before, now and after.",
   family: "Kinetic type",
   reset() {},
   draw(env) {
@@ -164,6 +167,7 @@ const fisheye: StyleDef = {
 const ship: StyleDef = {
   id: "ship",
   name: "Ship",
+  desc: "Words land one by one on a wall that drifts in 3D.",
   family: "Kinetic type",
   reset() {},
   draw(env) {
@@ -263,6 +267,7 @@ const ship: StyleDef = {
 const codestyle: StyleDef = {
   id: "codestyle",
   name: "Codestyle",
+  desc: "Your lyric as a line of code, typed under a blinking cursor.",
   family: "Motion scenes",
   reset() {},
   draw(env) {
@@ -367,6 +372,7 @@ const codestyle: StyleDef = {
 const branches: StyleDef = {
   id: "branches",
   name: "Branches",
+  desc: "A path draws itself, and each word lights a node on it.",
   family: "Motion scenes",
   reset() {},
   draw(env) {
@@ -491,6 +497,7 @@ function getLineStars(lineIdx: number, w: number, h: number): Star[] {
 const constellation: StyleDef = {
   id: "constellation",
   name: "Constellation",
+  desc: "The line drawn as a constellation, star by star.",
   family: "Motion scenes",
   reset() {
     skyStars = null;
@@ -597,6 +604,7 @@ const constellation: StyleDef = {
 const web: StyleDef = {
   id: "web",
   name: "Web",
+  desc: "A web per line — every word gets its own strand.",
   family: "Motion scenes",
   reset() {},
   draw(env) {
@@ -711,6 +719,7 @@ function wrapWords(env: DrawEnv, line: Line, font: string, size: number, maxW: n
 const thread: StyleDef = {
   id: "thread",
   name: "Thread",
+  desc: "Lyrics as a text thread — one bubble per line.",
   family: "Native design",
   reset() {},
   draw(env) {
@@ -838,6 +847,7 @@ const thread: StyleDef = {
 const money: StyleDef = {
   id: "money",
   name: "Money",
+  desc: "The song as a run of payments — one row per line.",
   family: "Native design",
   reset() {},
   draw(env) {

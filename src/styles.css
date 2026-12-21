@@ -68,10 +68,12 @@ textarea {
   gap: 8px;
   padding: 8px 14px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.055);
+  background: rgba(255, 255, 255, 0.07);
   border: 1px solid var(--line);
-  backdrop-filter: blur(18px) saturate(1.3);
-  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  /* No backdrop-filter on always-on chrome: with the canvas animating every
+     frame, frosted layers cost ~25 fps in software compositing. */
   color: var(--text);
   font-size: 13.5px;
   font-weight: 560;
@@ -122,7 +124,7 @@ textarea {
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.055);
   border: 1px solid var(--line);
-  backdrop-filter: blur(18px);
+  backdrop-filter: none;
   transition: background 0.15s ease, transform 0.12s ease;
 }
 
@@ -155,6 +157,49 @@ textarea {
 
 .topbar > * {
   pointer-events: auto;
+}
+
+.top-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.settings-tabs {
+  position: absolute;
+  left: 0;
+  right: 0;
+  width: fit-content;
+  margin: 0 auto;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(13, 16, 26, 0.78);
+  border: 1px solid var(--line);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.settings-tabs .tab {
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dim);
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.settings-tabs .tab:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.settings-tabs .tab.active {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
 
 .brand {
@@ -251,8 +296,10 @@ textarea {
 
 .transport {
   bottom: 18px;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: fit-content;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -268,8 +315,8 @@ textarea {
   border-radius: 999px;
   background: rgba(13, 16, 28, 0.72);
   border: 1px solid var(--line);
-  backdrop-filter: blur(22px) saturate(1.3);
-  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
 }
 
@@ -323,19 +370,6 @@ textarea {
   opacity: 1;
 }
 
-.style-cycler {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12.5px;
-  font-weight: 640;
-}
-
-.style-cycler .name {
-  min-width: 92px;
-  text-align: center;
-  color: var(--text);
-}
 
 .volume {
   display: flex;
@@ -374,6 +408,152 @@ textarea {
 
 .panel.left {
   left: 14px;
+}
+
+.panel.center {
+  top: 68px;
+  bottom: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(420px, calc(100vw - 24px));
+  max-height: min(72vh, 620px);
+  animation: pop-in 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- stage chrome: arrows, style info, bottom actions ---------- */
+/* Each arrow is its own fixed element — a full-viewport wrapper layer above
+   the canvas costs ~20 fps in software compositing, so never add one. */
+.stage-arrow {
+  position: fixed;
+  top: calc(50% - 23px);
+  z-index: 9;
+  width: 46px;
+  height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: rgba(255, 255, 255, 0.5);
+  background: rgba(12, 15, 24, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.stage-arrow.prev {
+  left: 12px;
+}
+
+.stage-arrow.next {
+  right: 12px;
+}
+
+.stage-arrow:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.style-info {
+  position: fixed;
+  left: 18px;
+  bottom: 16px;
+  z-index: 10;
+  max-width: min(320px, 30vw);
+  pointer-events: auto;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+}
+
+.style-info .kicker {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.style-info .name {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.15;
+  margin-top: 1px;
+}
+
+.style-info .desc {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--dim);
+  margin-top: 3px;
+}
+
+.style-info .dots {
+  display: flex;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.dot-btn {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #445;
+  transition: all 0.15s ease;
+}
+
+.dot-btn:hover {
+  background: #889;
+}
+
+.dot-btn.active {
+  background: var(--accent);
+  transform: scale(1.35);
+  box-shadow: 0 0 8px rgba(64, 156, 255, 0.7);
+}
+
+.bottom-actions {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 10;
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+/* ---------- All styles: bottom sheet ---------- */
+.panel.bottom {
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  top: auto;
+  width: auto;
+  max-height: 48vh;
+  animation: sheet-up 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.panel.bottom .style-grid {
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes slide-in {
@@ -869,7 +1049,7 @@ textarea.input {
   background: var(--panel);
   border: 1px solid rgba(51, 150, 255, 0.4);
   border-radius: 18px;
-  backdrop-filter: blur(24px);
+  backdrop-filter: none;
   padding: 14px 15px;
   box-shadow: 0 18px 60px rgba(0, 0, 0, 0.5);
 }
@@ -949,7 +1129,7 @@ textarea.input {
   border: 1px solid rgba(255, 176, 32, 0.45);
   border-radius: 20px;
   padding: 16px 22px;
-  backdrop-filter: blur(20px);
+  backdrop-filter: none;
   max-width: min(560px, calc(100vw - 30px));
   text-align: center;
 }
@@ -1063,6 +1243,32 @@ textarea.input {
 /* responsive */
 
 @media (max-width: 720px) {
+  .settings-tabs {
+    top: 44px;
+  }
+
+  .style-info {
+    display: none;
+  }
+
+  .stage-arrow {
+    width: 38px;
+    height: 38px;
+  }
+
+  .bottom-actions {
+    right: 12px;
+    bottom: 84px;
+  }
+
+  .panel.bottom {
+    max-height: 56vh;
+  }
+
+  .panel.center {
+    top: 104px;
+  }
+
   .brand .free-tag {
     display: none;
   }

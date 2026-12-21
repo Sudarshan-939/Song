@@ -8,6 +8,7 @@ import { store, useStore } from "./store";
 import { STYLES } from "./engine/styles";
 import { fpsState } from "./ui/fps";
 import { TopBar } from "./ui/TopBar";
+import { BottomActions, StageArrows, StyleInfo } from "./ui/StageChrome";
 import { Transport } from "./ui/Transport";
 import { PlaylistPanel, SettingsPanel, StatusPanel, StylePanel } from "./ui/Panels";
 import { AmazonPanel, SpotifyPanel } from "./ui/StreamingPanel";
@@ -185,10 +186,15 @@ export default function App() {
       <canvas id="stage" ref={canvasRef} />
 
       <TopBar />
+      <StageArrows />
+      <StyleInfo />
+      <BottomActions />
       <Transport />
 
       {panel === "styles" && <StylePanel />}
-      {panel === "settings" && <SettingsPanel />}
+      {(panel === "size" || panel === "font" || panel === "timing" || panel === "aesthetics") && (
+        <SettingsPanel section={panel} />
+      )}
       {panel === "playlist" && <PlaylistPanel />}
       {panel === "status" && <StatusPanel />}
       {panel === "spotify" && <SpotifyPanel />}

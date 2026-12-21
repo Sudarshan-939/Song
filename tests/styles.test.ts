@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEMO_LYRICS } from "../src/lyrics/demo";
 import { computeView } from "../src/engine/view";
 import { STYLES, getStyle } from "../src/engine/styles";
+import { wordIcon } from "../src/engine/draw";
 import type { DrawEnv } from "../src/engine/draw";
 import { THEMES } from "../src/store";
 
@@ -138,5 +139,20 @@ describe("styles", () => {
       "frame cost:",
       report.map((r) => `${r.id}=${r.ms.toFixed(2)}ms`).join(" "),
     );
+  });
+});
+
+describe("word icons (reference: Visual shows an icon for every word that has one)", () => {
+  it("maps common lyric words to emoji", () => {
+    expect(wordIcon("fire")).toBe("🔥");
+    expect(wordIcon("City!")).toBe("🏙️");
+    expect(wordIcon("lights")).toBe("💡");
+    expect(wordIcon("rain")).toBe("🌧️");
+    expect(wordIcon("moon")).toBe("🌙");
+  });
+
+  it("returns null for words with no icon", () => {
+    expect(wordIcon("waking")).toBeNull();
+    expect(wordIcon("the")).toBeNull();
   });
 });
